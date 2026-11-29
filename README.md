@@ -19,9 +19,9 @@ $$
 
 where, among all papers in the citation network (no publication-year or citation-window filter),
 
-- \(N_F\) cite *F* but not *r*,
-- \(N_B\) cite both *F* and *r*,
-- \(N_R\) cite *r* but not *F* (*F* itself is not counted).
+- $N_F$ cite *F* but not *r*,
+- $N_B$ cite both *F* and *r*,
+- $N_R$ cite *r* but not *F* (*F* itself is not counted).
 
 The paper-level score is the plain average over \(R_F\), the references of *F* for which \(1D^{(r)}\) is defined (\(N_F + N_B + N_R > 0\)):
 
