@@ -26,7 +26,7 @@ where, among all papers in the citation network (no publication-year or citation
 The paper-level score is the plain average over `R_F`, the references of *F* for which `1D^(r)` is defined (`N_F + N_B + N_R > 0`):
 
 $$
-1D(F) = (1 / |R_F|) * sum over r in R_F of 1D^(r)
+1D(F) = (1 / |R_F|) * \sum_{r\in R_F} 1D^(r)
 $$
 
 A paper with no such reference has no 1D.
