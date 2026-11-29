@@ -14,19 +14,19 @@ This repository currently holds two things:
 The standard disruption index of a focal paper *F* compares the papers that cite *F* with the papers that cite *F*'s references. The more references *F* has, the larger that second group becomes, so the index falls mechanically as reference lists lengthen. 1D removes this dependence by comparing *F* with one reference at a time. For a reference *r* of *F*,
 
 $$
-1D^(r) = (N_F - N_B) / (N_F + N_B + N_R)
+1D^{(r)} = (N_F - N_B) / (N_F + N_B + N_R)
 $$
 
 where, among all papers in the citation network (no publication-year or citation-window filter),
 
-- `N_F` cite *F* but not *r*,
-- `N_B` cite both *F* and *r*,
-- `N_R` cite *r* but not *F* (*F* itself is not counted).
+- \(N_F\) cite *F* but not *r*,
+- \(N_B\) cite both *F* and *r*,
+- \(N_R\) cite *r* but not *F* (*F* itself is not counted).
 
-The paper-level score is the plain average over `R_F`, the references of *F* for which `1D^(r)` is defined (`N_F + N_B + N_R > 0`):
+The paper-level score is the plain average over \(R_F\), the references of *F* for which \(1D^{(r)}\) is defined (\(N_F + N_B + N_R > 0\)):
 
 $$
-1D(F) = (1 / |R_F|) * \sum_{r\in R_F} 1D^(r)
+1D_F = (1 / |R_F|) * \sum_{r\in R_F} 1D^{(r)}
 $$
 
 A paper with no such reference has no 1D.
@@ -57,9 +57,9 @@ python code/OneD.py
 ```
 
 For example, paper 4 cites papers 1 and 3 and is cited by papers 6, 7 and 9.
-Against reference 1: paper 7 also cites 1, paper 3 cites 1 only, so `1D^(1) = (2 - 1) / (2 + 1 + 1) = 0.25`.
-Against reference 3: papers 6 and 9 also cite 3, papers 5 and 8 cite 3 only, so `1D^(3) = (1 - 2) / (1 + 2 + 2) = -0.2`.
-Hence `1D(4) = (0.25 - 0.2) / 2 = 0.025`.
+Against reference 1: paper 7 also cites 1, paper 3 cites 1 only, so \(1D^{(1)}_4 = (2 - 1) / (2 + 1 + 1) = 0.25\).
+Against reference 3: papers 6 and 9 also cite 3, papers 5 and 8 cite 3 only, so \(1D^{(3)}_4 = (1 - 2) / (1 + 2 + 2) = -0.2\).
+Hence \(1D_4 = (0.25 - 0.2) / 2 = 0.025\).
 
 The script uses dense matrices and is meant to be read, not scaled. The scores below were computed with the same definition on sparse, sharded matrices.
 
