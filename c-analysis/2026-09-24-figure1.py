@@ -258,7 +258,7 @@ def _nobel_teamsize_means() -> tuple[float, float]:
     not returned: on this sample they are the same for both groups.
     """
     folder = ROOT / 'data-intermediate' / 'nobel-teamsize'
-    published = ROOT / 'data-publish' / 'data-stat' / 'award-teamsize-summary.csv'   # this release: Data C name
+    published = ROOT / 'data-publish' / 'data-stat' / 'award-teamsize-summary.csv'   # this release: the data-stat/ name
     if (ROOT / 'data-publish').is_dir():                      # a release workspace: the published file is required, no fallback
         if not published.is_file():
             raise FileNotFoundError(f'{published} is missing (download data-stat with code/download-data.py stat)')

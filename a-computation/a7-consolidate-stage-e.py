@@ -3,7 +3,7 @@
 """Consolidate the per-batch output of Stage E (A7 real DI, A11 null DI) into one parquet + .done per community.
 
 Stage E (2026-08-15-StageE-compute-multiwindow-disrupt.py) writes dscore-community-<i>-batch-<a>-<b>.parquet shards
-with .done markers; the export (A12) and the B->C programs read dscore-community-<i>.parquet with a dscore-community-<i>.done
+with .done markers; the export (A12) and the Stage B programs read dscore-community-<i>.parquet with a dscore-community-<i>.done
 marker. In production the compaction was the first phase of Stage M (consolidate_folder of
 b-collect/2026-11-20-StageM-collect-citation-strata.py, imported here unchanged): a community whose batch markers tile
 [0, size) is merged (concat of its shards, atomic rename), the marker written, the shards deleted; untiled communities are

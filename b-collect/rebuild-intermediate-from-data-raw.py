@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Rebuild the production intermediate tree (B) from the published paper-level files (data-raw/), so that the
-unchanged B->C programs (Stage M, Stage H2, award-teamsize) run on the public data exactly as they ran on the cluster.
+unchanged Stage B programs (Stage M, Stage H2, award-teamsize) run on the public data exactly as they ran on the cluster.
 
 The production programs discover their inputs by folder layout and file name:
 
@@ -28,7 +28,7 @@ communities k, k+10, ..., k+90 (paper_id % 10 == k). Column mapping (the inverse
     DI              -> sciscinet_disruption (rows where it is not null)
 
 Known, intended differences from the production tree:
-  * paper-meta and builtin hold only the analysed population (teamsize > 0 and reflen > 0). Every B->C program filters on
+  * paper-meta and builtin hold only the analysed population (teamsize > 0 and reflen > 0). Every Stage B program filters on
     these conditions (or stricter), so no statistic USED IN THE PAPER changes. Two diagnostic outputs do change and are
     excluded by compare-with-published.py: the builtin table's mean_D_percentile / std_D_percentile (the production
     percentile reference set included SciSciNet-matched papers outside this population) and the award statistics'
@@ -64,7 +64,7 @@ from utils import ROOT, NUM_COMMUNITIES  # noqa: E402
 NY = ZoneInfo('America/New_York')
 JOB = 'rebuild-intermediate'
 WINDOWS = {'2y': 'di2', '5y': 'di5', '10y': 'di10', '20y': 'di20', '30y': 'di30'}
-# Production folder names (pinned by the data publisher of 2026-12-09); the B->C programs discover them by pattern.
+# Production folder names (pinned by the data publisher of 2026-12-09); the Stage B programs discover them by pattern.
 NATURE_FOLDER = 'dscore/di-multi-nature2019-2026-07-17'
 NULL_DI_FOLDER = 'dscore/di-multi-shuffledDI-2026-11-24-replica-{r}'
 EXACT_FOLDER = 'dscore-exact-1D/2026-10-29'

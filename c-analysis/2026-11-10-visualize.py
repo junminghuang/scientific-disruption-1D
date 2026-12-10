@@ -131,7 +131,7 @@ sys.path.insert(0, str(CODE))
 
 BASE_SCRIPT = HERE / '2026-08-15-visualize-openalex.py'
 FIGURE1_SCRIPT = HERE / '2026-09-24-figure1.py'
-# Published Data C (one flat folder; the production run read data-intermediate/evaluation/2026-10-30, the merged-c folder
+# Published data-stat/ (one flat folder; the production run read data-intermediate/evaluation/2026-10-30, the merged-c folder
 # evaluation/2026-12-09-merged-c-groups-reflen1-v5 and validation/2026-11-{11,17}-exact1D*/<date>-<window>).
 DATA_STAT = ROOT / 'data-publish' / 'data-stat'
 DEFAULT_STAT_FOLDER = DATA_STAT

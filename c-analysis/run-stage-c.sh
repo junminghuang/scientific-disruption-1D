@@ -1,10 +1,10 @@
 #!/bin/bash
-# C -> E: every figure, SI table and manuscript number of the paper from the published statistical tables (Data C).
+# Stage C: every figure, SI table and manuscript number of the paper from the published statistical tables (data-stat/).
 #
 #   python3 ../code/download-data.py stat     # 0.8 GB into <ROOT>/data-publish (data-stat/, benchmarks.csv, manifest)
-#   bash run-c-to-e.sh                        # all figures -> <ROOT>/visualization/<run id>/<date>-*.pdf, <date>-numbers.tex, SI tables
-#   bash run-c-to-e.sh --only figure1,main-puzzle          # a subset (names: see 2026-11-10-visualize.py --help)
-#   COMPARE=path/to/2026-11-21-numbers.tex bash run-c-to-e.sh   # also diff the regenerated macros against the manuscript's
+#   bash run-stage-c.sh                        # all figures -> <ROOT>/visualization/<run id>/<date>-*.pdf, <date>-numbers.tex, SI tables
+#   bash run-stage-c.sh --only figure1,main-puzzle          # a subset (names: see 2026-11-10-visualize.py --help)
+#   COMPARE=path/to/2026-11-21-numbers.tex bash run-stage-c.sh   # also diff the regenerated macros against the manuscript's
 #
 # Inputs are read from <ROOT>/data-publish/data-stat (flat); the script pools the five-level Stage M tables into a
 # four-level cache at <ROOT>/data-publish/data-stat-pooled-reflen1-c1 on the first run (regenerable, ~1 minute).

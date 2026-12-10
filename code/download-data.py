@@ -13,9 +13,9 @@ Every file is verified against the manifest's sha256 after download; a verified 
 interrupted download resumes where it stopped.
 
     python3 code/download-data.py --list                     # inventory and sizes per group
-    python3 code/download-data.py stat                       # data-stat + benchmarks.csv + manifest   (~0.8 GB) -> figures (C->E)
-    python3 code/download-data.py raw --parts 0              # one tenth of data-raw (~3.6 GB)         -> B->C smoke test
-    python3 code/download-data.py raw                        # all of data-raw (~36 GB)                 -> B->C
+    python3 code/download-data.py stat                       # data-stat + benchmarks.csv + manifest   (~0.8 GB) -> figures (Stage C)
+    python3 code/download-data.py raw --parts 0              # one tenth of data-raw (~3.6 GB)         -> Stage B smoke test
+    python3 code/download-data.py raw                        # all of data-raw (~36 GB)                 -> Stage B
     python3 code/download-data.py all --dest /other/workspace/data-publish
 Default destination: <DISRUPT_PROJECT_ROOT>/data-publish (the repository root unless the variable is set).
 """

@@ -10,7 +10,7 @@ second peer review: per-output locks, SIGTERM cleanup, frozen-code identity and 
                              SI-part-<k>.parquet                                paper-level, finite windows + weighted 1D
                              randomized-replica-<r>-part-<k>.parquet (r = 0..9) paper-level, degree-preserving null
                              benchmarks.csv                                     six ground-truth lists, (openalex_id, dataset) key
-                 data-stat/  Data C: Stage M long tables (+ .stageF-busy/*.seeds, no algo4), merged-c tables, Stage H2
+                 data-stat/  statistical tables: Stage M long tables (+ .stageF-busy/*.seeds, no algo4), merged-c tables, Stage H2
                              folders (window-2y ... window-unrestricted, window-unrestricted-ref10), award-teamsize-*.csv
                  <run-date>-data-publisher-manifest.json   every written file: bytes, sha256, rows, sources;
                                                                    the six benchmark lists verbatim (provenance of benchmarks.csv)
@@ -447,9 +447,9 @@ J_SI = [f'oneDu_di{w}' for w in WINDOWS_FINITE] + ['oneDwc_diInf']
 L_INF = ['oneDu_diInf', 'oneDwc_diInf']
 
 
-# ----------------------------------------------------------------------------- data-stat (Data C, copied byte for byte)
+# ----------------------------------------------------------------------------- data-stat (statistical tables, copied byte for byte)
 def plan_stat(src: dict) -> list[tuple[Path, Path]]:
-    """(source file, destination relative to the package) for every Data C file; fails on anything missing."""
+    """(source file, destination relative to the package) for every data-stat file; fails on anything missing."""
     pairs: list[tuple[Path, Path]] = []
     stat = src['stat']
     if not stat.is_dir():

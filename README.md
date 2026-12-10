@@ -10,22 +10,26 @@ The repository holds the complete analysis code. The data (37 GB) are hosted at
 | Folder | What it does | Starts from | Runs on |
 |---|---|---|---|
 | `demo/` | how the exact 1D is computed, on a 10-paper toy network (the worked example of the paper) | the toy CSV in the folder | a laptop, seconds |
-| `a-computation/` | **A → B**: from the OpenAlex and SciSciNet dumps to the paper-level scores of 87.6 million papers | the raw dumps (not redistributed) | a Slurm cluster, thousands of node-hours |
-| `b-collect/` | **B → C**: from the paper-level scores to the statistical tables | `data-raw/` (36 GB download) | a workstation, hours |
-| `c-analysis/` | **C → E**: from the statistical tables to every figure, SI table and number of the manuscript | `data-stat/` (0.8 GB download) | a laptop, minutes |
+| `a-computation/` | **Stage A**: from the OpenAlex and SciSciNet dumps to the paper-level scores of 87.6 million papers | the raw dumps (not redistributed) | a Slurm cluster, thousands of node-hours |
+| `b-collect/` | **Stage B**: from the paper-level scores to the statistical tables | `data-raw/` (36 GB download) | a workstation, hours |
+| `c-analysis/` | **Stage C**: from the statistical tables to every figure, SI table and number of the manuscript | `data-stat/` (0.8 GB download) | a laptop, minutes |
 | `code/` | shared library (`utils.py`, `common.py`), the experiment configuration `disrupt.yaml`, the data downloader | | |
 
-Most readers want **C → E**: download `data-stat/` (every file is linked in [DATA-FILES.md](DATA-FILES.md)) and regenerate the figures. Readers who want to audit the statistics
-re-run **B → C** on `data-raw/`. **A → B** is published so that every computation can be read and re-run; it is not a
+The three stages are named after what they start from: Stage A reads the raw dumps and writes the paper-level data (`data-raw/`),
+Stage B reads the paper-level data and writes the statistical tables (`data-stat/`), Stage C reads the tables and draws the paper.
+(The letters inside script names, such as `StageE`, `StageJ`, `StageM`, `StageH2`, are the production pipeline's own step labels and
+are unrelated to these three stages; `a-computation/README.md` lists them in order.)
+
+Most readers want **Stage C**: download `data-stat/` (every file is linked in [DATA-FILES.md](DATA-FILES.md)) and regenerate the figures. Readers who want to audit the statistics
+re-run **Stage B** on `data-raw/`. **Stage A** is published so that every computation can be read and re-run; it is not a
 laptop job (see `a-computation/README.md`).
 
 ## Installation
 
-**System requirements.** Any Linux or macOS machine with Python 3.12 and conda (or pip); no non-standard hardware. The
-release was tested on Linux (the production runs on the Slurm cluster of Princeton University, the B → C smoke test and the
-C → E reproduction on an Ubuntu workstation). `demo/` and C → E run on a laptop (C → E needs the 0.8 GB `data-stat/`
-download and about one minute); B → C needs 36 GB of download, about 50 GB of free disk and several hours on one core;
-A → B is the production computation on the full OpenAlex dump (thousands of core-hours, Slurm drivers included).
+**System requirements.** Any Linux or macOS machine with Python 3.12 and conda (or pip); no non-standard hardware. The release was tested on Linux (the production runs on the Slurm cluster of Princeton University, the Stage B smoke test and the
+Stage C reproduction on an Ubuntu workstation). `demo/` and Stage C run on a laptop (Stage C needs the 0.8 GB `data-stat/`
+download and about one minute); Stage B needs 36 GB of download, about 50 GB of free disk and several hours on one core;
+Stage A is the production computation on the full OpenAlex dump (thousands of core-hours, Slurm drivers included).
 Installation takes a few minutes (`conda env create`); the demo runs in under one second.
 
 ```bash
@@ -37,8 +41,8 @@ python3 demo/OneD.py                         # no data needed
 ```
 
 `environment.yml` pins the versions of the production runs. Under newer versions (Python 3.14 / pandas 3.1 / pyarrow 26 /
-matplotlib 3.11) the C → E path regenerated all 37 manuscript numbers identically, and the B → C programs ran on one tenth
-of the data; a full B → C rerun under either environment has not been performed (see the verification table below).
+matplotlib 3.11) the Stage C path regenerated all 37 manuscript numbers identically, and the Stage B programs ran on one tenth
+of the data; a full Stage B rerun under either environment has not been performed (see the verification table below).
 
 ### The data workspace
 
@@ -47,11 +51,11 @@ so after cloning you only download the data into it:
 
 ```
 <workspace>/
-  data-publish/data-stat/        downloaded (C → E input)                 code/download-data.py stat
-  data-publish/data-raw/         downloaded (B → C input)                 code/download-data.py raw
+  data-publish/data-stat/        downloaded (Stage C input)                 code/download-data.py stat
+  data-publish/data-raw/         downloaded (Stage B input)                 code/download-data.py raw
   data-ground-truth/             written by b-collect/split-benchmarks.py (from data-raw/benchmarks.csv)
-  data-intermediate/             written by B → C (rebuilt paper-level tree, regenerated tables)
-  visualization/                 written by C → E (figures, SI tables, numbers.tex)
+  data-intermediate/             written by Stage B (rebuilt paper-level tree, regenerated tables)
+  visualization/                 written by Stage C (figures, SI tables, numbers.tex)
   experiment/                    run archives: every execution stores the exact script, a log and metadata here
 ```
 
@@ -87,9 +91,9 @@ in `b-collect/README.md` and in `a-computation/2026-12-09-data-publisher.py` (th
 
 ```bash
 python3 code/download-data.py --list              # inventory and sizes
-python3 code/download-data.py stat                # 0.8 GB: data-stat/, benchmarks.csv, the manifest   -> enough for C -> E
-python3 code/download-data.py raw --parts 0       #  3.6 GB: one tenth of data-raw                        -> B -> C smoke test
-python3 code/download-data.py raw                 # 36 GB: all of data-raw                                -> B -> C
+python3 code/download-data.py stat                # 0.8 GB: data-stat/, benchmarks.csv, the manifest   -> enough for Stage C
+python3 code/download-data.py raw --parts 0       #  3.6 GB: one tenth of data-raw                        -> Stage B smoke test
+python3 code/download-data.py raw                 # 36 GB: all of data-raw                                -> Stage B
 python3 code/download-data.py all --dest /big/disk/disrupt/data-publish
 ```
 
@@ -116,28 +120,28 @@ main = pd.read_parquet('data-publish/data-raw/main-part-0.parquet')        # 8.8
 
 ## Reproduction paths
 
-**C → E (figures and numbers).** `bash c-analysis/run-c-to-e.sh` reads `data-stat/` and writes the five main-text figures,
+**Stage C (figures and numbers).** `bash c-analysis/run-stage-c.sh` reads `data-stat/` and writes the five main-text figures,
 the SI figures, two SI tables and `numbers.tex` (the 37 numbers quoted in the manuscript) to `visualization/`.
-`COMPARE=<path to the manuscript's numbers.tex> bash c-analysis/run-c-to-e.sh` prints a macro-by-macro comparison.
+`COMPARE=<path to the manuscript's numbers.tex> bash c-analysis/run-stage-c.sh` prints a macro-by-macro comparison.
 
-**B → C (statistics).** `bash b-collect/run-b-to-c.sh` rebuilds the production intermediate tree from `data-raw/`
+**Stage B (statistics).** `bash b-collect/run-stage-b.sh` rebuilds the production intermediate tree from `data-raw/`
 (`rebuild-intermediate-from-data-raw.py`, the only new program on this path) and then runs the unchanged production
 programs: Stage M (grouped statistics by domain × decade × team size × reference count × citation stratum, for every
 score, window and null replica), the merged-c analysis (the citation-stratified curves of Figures 3–4), Stage H2
 (benchmark AUCs) and the award team-size statistics (Figure 1). `python3 b-collect/compare-with-published.py --date <date>`
-compares every regenerated table with `data-stat/`. `PARTS=0 bash b-collect/run-b-to-c.sh` is a one-tenth smoke test.
+compares every regenerated table with `data-stat/`. `PARTS=0 bash b-collect/run-stage-b.sh` is a one-tenth smoke test.
 
-**A → B (scores).** `bash a-computation/run-a-to-b.sh` prints the twelve steps with their exact commands, inputs,
+**Stage A (scores).** `bash a-computation/run-stage-a.sh` prints the twelve steps with their exact commands, inputs,
 outputs and resource use; each step is a production program with a Slurm driver.
 
 ## What was verified for this release, and what was not
 
-| Path | Verified | Not verified |
+| Stage | Verified | Not verified |
 |---|---|---|
 | demo | `OneD.py` runs; 1D of paper 4 = 0.0250 as in the worked example | — |
-| C → E | full run on the published `data-stat/` (Python 3.14, pandas 3.1, matplotlib 3.11): 14 figures, both SI tables, `numbers.tex` with all 37 macros identical to the manuscript's `2026-11-21-numbers.tex`; the SI AUC table identical to the submitted one including the weighted-1D column | byte identity of the PDFs (fonts, dates) |
-| B → C | `rebuild-intermediate-from-data-raw.py` on one tenth of `data-raw/` (part 0: communities 0, 10, …, 90), then Stage M on community 0 (all 52 tables produced, same columns as the published ones, counts exactly 1.00 % of the published totals), the award statistics on community 0, Stage H2's partial-corpus refusal; merged-c on the published Stage M tables reproduces the six published merged-c tables exactly | a full ten-part rebuild and the full Stage M / Stage H2 run (36 GB download, ~40 GB rebuilt, hours); the regenerated tables were therefore not compared with `data-stat/` beyond structure and counts |
-| A → B | every program compiles and its driver parses; the data publisher (A12) is the program that produced the published files (run on the cluster 2026-12-09) | any recomputation from the OpenAlex / SciSciNet dumps |
+| Stage C | full run on the published `data-stat/` (Python 3.14, pandas 3.1, matplotlib 3.11): 14 figures, both SI tables, `numbers.tex` with all 37 macros identical to the manuscript's `2026-11-21-numbers.tex`; the SI AUC table identical to the submitted one including the weighted-1D column | byte identity of the PDFs (fonts, dates) |
+| Stage B | `rebuild-intermediate-from-data-raw.py` on one tenth of `data-raw/` (part 0: communities 0, 10, …, 90), then Stage M on community 0 (all 52 tables produced, same columns as the published ones, counts exactly 1.00 % of the published totals), the award statistics on community 0, Stage H2's partial-corpus refusal; merged-c on the published Stage M tables reproduces the six published merged-c tables exactly | a full ten-part rebuild and the full Stage M / Stage H2 run (36 GB download, ~40 GB rebuilt, hours); the regenerated tables were therefore not compared with `data-stat/` beyond structure and counts |
+| Stage A | every program compiles and its driver parses; the data publisher (A12) is the program that produced the published files (run on the cluster 2026-12-09) | any recomputation from the OpenAlex / SciSciNet dumps |
 
 So: the figures and numbers of the manuscript are reproduced from the published statistics; the statistics are
 reproduced from the published paper-level data by construction (unchanged programs on a faithfully rebuilt input tree,

@@ -1,4 +1,8 @@
+# macOS system files
 .DS_Store
+# data workspace (downloaded or regenerated; never committed)
+data-publish/
+data-intermediate/
 # python
 __pycache__/
 *.pyc

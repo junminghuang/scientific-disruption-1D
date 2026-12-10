@@ -1,14 +1,14 @@
 #!/bin/bash
-# B -> C: rebuild the statistical tables (Data C) from the published paper-level data (Data B), with the unchanged
+# Stage B: rebuild the statistical tables (data-stat/) from the published paper-level data (data-raw/), with the unchanged
 # production programs. One sequential driver for a workstation; the Slurm drivers of the production run sit beside it
 # (2026-11-20-StageM-collect-citation-strata.sh etc.) for a cluster.
 #
 #   python3 ../code/download-data.py raw            # 36 GB into <ROOT>/data-publish/data-raw (once)
-#   bash run-b-to-c.sh                              # everything below; ~40 GB more under <ROOT>/data-intermediate
-#   STEPS=rebuild,benchmarks bash run-b-to-c.sh     # a subset of: rebuild benchmarks stageM mergedc stageH2 award
+#   bash run-stage-b.sh                              # everything below; ~40 GB more under <ROOT>/data-intermediate
+#   STEPS=rebuild,benchmarks bash run-stage-b.sh     # a subset of: rebuild benchmarks stageM mergedc stageH2 award
 #   OVERWRITE=1 STEPS=stageM,mergedc bash ...      # re-run statistics steps, first removing exactly their earlier outputs
 #                                                   # (the rebuilt input tree is never deleted: a full rebuild needs a new workspace)
-#   PARTS=0 bash run-b-to-c.sh                      # smoke test on one tenth of the data (statistics are then partial;
+#   PARTS=0 bash run-stage-b.sh                      # smoke test on one tenth of the data (statistics are then partial;
 #                                                   # Stage H2 refuses a partial corpus by design)
 # Outputs (compare with the published data-stat/):
 #   <ROOT>/data-intermediate/evaluation/<date>/di-*-long.csv.gz + .stageF-busy/*.seeds   (Stage M)
@@ -50,7 +50,7 @@ PARTS=${PARTS:-all}
 DATE=${DATE:-$RUN_DATE}
 [ "$PARTS" = "all" ] || echo "SMOKE TEST (PARTS=$PARTS): outputs are partial statistics, not the published tables; Stage H2 windows abort by design"
 has () { case ",$STEPS," in *",$1,"*) return 0;; *) return 1;; esac; }
-echo "B->C: ROOT=$ROOT  steps=$STEPS  parts=$PARTS  date=$DATE"
+echo "Stage B: ROOT=$ROOT  steps=$STEPS  parts=$PARTS  date=$DATE"
 
 # ---- one run = one fresh set of outputs, checked per requested step. Stage M skips tables that already exist, so a stale
 #      table could pass as this run's: the outputs of every requested step must be absent. OVERWRITE=1 removes ONLY the
@@ -122,4 +122,4 @@ if has award; then
     python3 "$EXEC/2026-09-29-award-teamsize.py" --paper-meta-folder "$I/citation-network/paper-meta" \
         --out-dir "$I/nobel-teamsize" --communities $N || exit 1
 fi
-echo "B->C done (run $RUN_ID). Compare with the published tables:  python3 $EXEC/compare-with-published.py --date $DATE$( [ "$PARTS" = "all" ] || echo ' --allow-missing   # smoke test')"
+echo "Stage B done (run $RUN_ID). Compare with the published tables:  python3 $EXEC/compare-with-published.py --date $DATE$( [ "$PARTS" = "all" ] || echo ' --allow-missing   # smoke test')"

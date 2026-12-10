@@ -1,10 +1,10 @@
-# C → E: from the statistical tables to the figures, SI tables and manuscript numbers
+# Stage C: from the statistical tables to the figures, SI tables and manuscript numbers
 
 ```bash
 python3 ../code/download-data.py stat            # 0.8 GB: data-publish/data-stat/ (+ benchmarks.csv, manifest)
-bash run-c-to-e.sh                               # -> <workspace>/visualization/<run id>/<date>-*.pdf, <date>-numbers.tex, two SI tables
-bash run-c-to-e.sh --only figure1,main-puzzle    # a subset
-COMPARE=/path/to/2026-11-21-numbers.tex bash run-c-to-e.sh    # also compare the 37 regenerated macros with the manuscript's
+bash run-stage-c.sh                               # -> <workspace>/visualization/<run id>/<date>-*.pdf, <date>-numbers.tex, two SI tables
+bash run-stage-c.sh --only figure1,main-puzzle    # a subset
+COMPARE=/path/to/2026-11-21-numbers.tex bash run-stage-c.sh    # also compare the 37 regenerated macros with the manuscript's
 ```
 
 A laptop needs a few minutes and about 3 GB of memory. On the first run the script pools the five-level Stage M tables
@@ -18,7 +18,7 @@ A laptop needs a few minutes and about 3 GB of memory. On the first run the scri
 
 ### Inputs (all in `data-stat/`)
 
-| Files | Produced by (B → C) | Used for |
+| Files | Produced by (Stage B) | Used for |
 |---|---|---|
 | `di-<source>-<window>[-replica-<r>]-long.csv.gz` (52) + `.stageF-busy/*.seeds` | Stage M | all mean-score curves; the seeds files are the replica lists of the pooled null tables (the script checks them) |
 | `merged-groups-*.csv`, `cohort-check.csv`, `extra-slopes.csv` | merged-c | Figures 3–4 (citation-stratified curves), the slopes quoted in the text |

@@ -1,8 +1,8 @@
-# A → B: from the raw dumps to the paper-level scores
+# Stage A: from the raw dumps to the paper-level scores
 
-The programs that computed Data B for the paper, under their original dated names, with their Slurm drivers. Only the
+The programs that computed the paper-level data (`data-raw/`) for the paper, under their original dated names, with their Slurm drivers. Only the
 input and output locations were parameterised; the algorithms are untouched.
-`bash run-a-to-b.sh` prints the twelve steps below with the exact commands, inputs, outputs and resource use.
+`bash run-stage-a.sh` prints the twelve steps below with the exact commands, inputs, outputs and resource use.
 
 | Step | Program(s) | Input → output |
 |---|---|---|
@@ -17,7 +17,7 @@ input and output locations were parameterised; the algorithms are untouched.
 | A9 exact 1D | `2026-10-26-StageJ-exact-1D.{py,sh}` (imports the Stage E module) | A3–A5 + A8 → `dscore-exact-1D/<date>/dscore-community-<i>.parquet`: exact uniform 1D and citation-weighted 1D, six windows |
 | A10 randomized networks | `2025-10-22-shuffle-citation-network.{py,sh}` | A3 → `citation-network-shuffled/replica-<r>/` (degree-preserving stub permutation; ten replicas) |
 | A11 null scores | Stage E driver with `ALGORITHM=shuffledDI REPLICA=<r>`; `2026-10-30-StageL-shuffled-1D.sh` (Stage K in-degree + Stage J on the replica) + `2026-10-30-StageL-check-shuffled-1D.py` | A10 → `dscore/di-multi-shuffledDI-<date>-replica-<r>/`, `dscore-exact-1D-shuffled/<date>/replica-<r>/` (unrestricted window) |
-| A12 export | `2026-12-09-data-publisher.{py,sh}` | A4, A6, A7, A9, A11 → `data-publish/data-raw/*.parquet`, `benchmarks.csv`; Data C → `data-publish/data-stat/` |
+| A12 export | `2026-12-09-data-publisher.{py,sh}` | A4, A6, A7, A9, A11 → `data-publish/data-raw/*.parquet`, `benchmarks.csv`; the statistical tables → `data-publish/data-stat/` |
 
 Stage E writes per-batch shards (`dscore-community-<i>-batch-*.parquet`); the consolidate phase of Stage M (`b-collect/2026-11-20-StageM-collect-citation-strata.py`, its first task) compacts them into `dscore-community-<i>.parquet` + `.done`, as in production; Stage J consolidates itself (`--mode=consolidate`). The export (A12) reads consolidated files only.
 
@@ -37,13 +37,13 @@ export OPENALEX_WORKS_DIR=/data/openalex-snapshot/data/works   # OpenAlex works 
 export SCISCINET_DATA_DIR=/data/sciscinet-v2                 # SciSciNet V2 parquet files (sciscinet_papers.parquet, ...)
 export DISRUPT_MODULE=anaconda3/2025.6 DISRUPT_CONDA_SH=/path/to/conda.sh DISRUPT_CONDA_ENV=disruptive   # or leave unset
 export DISRUPT_LOGIN_NODE=1                                  # if your login node is not recognised by is_login_node
-STEP=A7-DI bash run-a-to-b.sh                               # prints the command; then run it
+STEP=A7-DI bash run-stage-a.sh                               # prints the command; then run it
 ```
 
 Resource use (production logs, della, 2026): A1 ~1 day on one core; A3 8 cores × 8 h; A7 an array of 150 jobs × 2 cores,
 each under 24 h; A9 140 jobs × 2 cores × ~6 h; A10 ~1 h per replica; A11 per replica as A7 (unrestricted window only) plus
 A9-sized Stage L; A12 121 jobs × 2 cores under 1 h. Intermediate storage ~3 TB (matrices and per-community score
-tables); the published Data B is 36 GB.
+tables); the published `data-raw/` is 36 GB.
 
 Data sources: OpenAlex (CC0, <https://openalex.org>), snapshot of 27 February 2025; SciSciNet V2
 (<https://github.com/kelloggcssi/SciSciNet>, BSD-3-Clause-Clear), parquet drop of 10 February 2026. Neither is

@@ -1,10 +1,10 @@
-# B → C: from the paper-level scores to the statistical tables
+# Stage B: from the paper-level scores to the statistical tables
 
-Reproduces Data C (`data-stat/`) from Data B (`data-raw/`) with the unchanged production programs.
+Reproduces the statistical tables (`data-stat/`) from the paper-level data (`data-raw/`) with the unchanged production programs.
 
 ```bash
 python3 ../code/download-data.py raw          # 36 GB  (or: raw --parts 0 for a one-tenth smoke test)
-bash run-b-to-c.sh                            # rebuild -> benchmarks -> Stage M -> merged-c -> Stage H2 -> award statistics
+bash run-stage-b.sh                            # rebuild -> benchmarks -> Stage M -> merged-c -> Stage H2 -> award statistics
 python3 compare-with-published.py --date <today>     # every regenerated table against data-stat/, number by number
 ```
 
@@ -20,7 +20,7 @@ python3 compare-with-published.py --date <today>     # every regenerated table a
 The published `data-stat/` is this output with the date prefixes removed and the Stage H2 folders renamed
 `window-2y … window-unrestricted`, `window-unrestricted-ref10`.
 
-### Data B columns and their production names
+### `data-raw` columns and their production names
 
 | `data-raw` column | production column | meaning |
 |---|---|---|
@@ -46,7 +46,7 @@ the sum of per-cell counts that Stage M writes with four significant digits.
 * Full run: `rebuild` writes ~40 GB (about 3 minutes per part, streaming, < 2 GB of memory); Stage M reads every
   community for 7 sources × up to 6 windows (hours on one core; the Slurm driver `2026-11-20-StageM-collect-citation-strata.sh`
   runs it as a 40-task array); Stage H2 and the award statistics take minutes.
-* `PARTS=0 bash run-b-to-c.sh` rebuilds communities 0, 10, …, 90 only (3.6 GB download). Stage M then runs on community 0,
+* `PARTS=0 bash run-stage-b.sh` rebuilds communities 0, 10, …, 90 only (3.6 GB download). Stage M then runs on community 0,
   merged-c on whatever Stage M produced, the award statistics on community 0; Stage H2 **aborts by design** when the corpus
   is incomplete ("only 10/100 communities present — window ABORTED"), which is the correct behaviour on a partial rebuild.
 * The citation-weighted 1D at finite windows was computed on the cluster but is not used in the paper and is not
@@ -57,7 +57,7 @@ the sum of per-cell counts that Stage M writes with four significant digits.
   published Stage M tables (`--stat-folder data-publish/data-stat`), which is how it was checked for this release.
 * `compare-with-published.py` names every exception it applies: the finite-window weighted-1D tables and rows, the two
   percentile columns of the builtin table (the production percentile reference set included SciSciNet-matched papers that
-  Data B does not carry), and the corpus-membership fields of the award statistics (same reason). Everything else, including
+  `data-raw` does not carry), and the corpus-membership fields of the award statistics (same reason). Everything else, including
   every count, must agree exactly.
-* One run = one fresh set of outputs: `run-b-to-c.sh` refuses to start when any of its output paths exists (`OVERWRITE=1`
+* One run = one fresh set of outputs: `run-stage-b.sh` refuses to start when any of its output paths exists (`OVERWRITE=1`
   removes them first), snapshots and verifies the released source tree and executes the snapshot.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# A -> B: the computation chain from the raw OpenAlex / SciSciNet dumps to the paper-level scores (Data B), as it was
+# Stage A: the computation chain from the raw OpenAlex / SciSciNet dumps to the paper-level scores (data-raw/), as it was
 # run for the paper. This is a SEQUENCED GUIDE with the exact commands; each step is a production program with its own
 # Slurm driver (kept beside it, paths parameterised). The whole chain is a cluster job of several thousand node-hours
 # and needs ~3 TB of intermediate storage; it is published so that every step can be read and re-run, not because a
@@ -9,8 +9,8 @@
 #   DISRUPT_PROJECT_ROOT   workspace (default repository root)       OPENALEX_WORKS_DIR   OpenAlex works dump (JSONL .gz)
 #   SCISCINET_DATA_DIR     SciSciNet V2 parquet files                 DISRUPT_MODULE / DISRUPT_CONDA_SH / DISRUPT_CONDA_ENV
 # Each driver submits itself with sbatch when run on a login node (is_login_node, or DISRUPT_LOGIN_NODE=1) and runs the
-# workload when it finds itself inside a Slurm job. `STEP=<name> bash run-a-to-b.sh` prints the command of one step;
-# `bash run-a-to-b.sh` lists them all. Nothing here runs unattended: the steps depend on each other's completion.
+# workload when it finds itself inside a Slurm job. `STEP=<name> bash run-stage-a.sh` prints the command of one step;
+# `bash run-stage-a.sh` lists them all. Nothing here runs unattended: the steps depend on each other's completion.
 set -o pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 source "$HERE/../code/env.sh"
@@ -66,7 +66,7 @@ step A11-null-scores \
   "python3 $HERE/a7-consolidate-stage-e.py $I/dscore/di-multi-shuffledDI-2026-11-24-replica-{0..9}     # null DI shards -> consolidated files (+ .done) before A12"
 step A12-export \
   "bash $HERE/2026-12-09-data-publisher.sh       # or: python3 $HERE/2026-12-09-data-publisher.py --check-only" \
-  "# A4, A6, A7, A9, A11 -> $R/data-publish/data-raw/{main,SI,randomized-replica-<r>}-part-<k>.parquet + benchmarks.csv, and data-stat/ from Data C;" \
+  "# A4, A6, A7, A9, A11 -> $R/data-publish/data-raw/{main,SI,randomized-replica-<r>}-part-<k>.parquet + benchmarks.csv, and data-stat/ from the production statistical tables;" \
   "# 121-task Slurm array (2 cores, 16 GB, <1 h each) + a merge job that checks the package; the published manifest lists every file's sha256." \
   "# The publisher PINS the production folders (null DI replicas 0,1 and 3-9 are the July 2026 algo5 runs = shuffledDI before its rename, replica 2 the" \
   "# 2026-11-24 rerun). After a fresh A11 run pass the generated folders instead, e.g. for every r:  --null-di-\$r $I/dscore/di-multi-shuffledDI-<RUN_DATE>-replica-\$r" \

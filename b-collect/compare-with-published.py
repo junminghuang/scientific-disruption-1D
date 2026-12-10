@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Compare regenerated Data C tables (run-b-to-c.sh outputs) with the published data-stat/ folder, cell by cell.
+"""Compare regenerated statistical tables (run-stage-b.sh outputs) with the published data-stat/ folder, cell by cell.
 
 Pairs are matched by the published name; the regenerated side is read from the run named by --date:
     di-<source>-<window>[-replica-<r>]-long.csv.gz   <- <ROOT>/data-intermediate/evaluation/<date>/
@@ -13,17 +13,17 @@ except the fractional per-cell counts of the pooled null tables (means over ten 
 other numeric cells to a relative 1e-9; text cells exactly.
 
 Declared exceptions (named in the report, never silent):
-  * di-1Dwc-<finite window>-long.csv.gz: the citation-weighted 1D at finite windows is not published in Data B and is not
+  * di-1Dwc-<finite window>-long.csv.gz: the citation-weighted 1D at finite windows is not published in data-raw/ and is not
     used in the paper; these tables are skipped.
   * window-<finite>/stageH2-*: rows/columns of scorer 1Dwc are dropped before comparing (same reason).
   * di-nature2019-builtin-long.csv.gz: mean_D_percentile / std_D_percentile are dropped; the production percentile reference
     set included SciSciNet-matched papers outside the published population (teamsize > 0 and reflen > 0).
   * award-teamsize-summary.csv n_in_corpus and award-teamsize-papers.csv in_corpus (+ metadata of ineligible rows): the
-    production corpus membership was taken from the complete paper-meta, which Data B does not carry for ineligible rows.
+    production corpus membership was taken from the complete paper-meta, which data-raw/ does not carry for ineligible rows.
 A table required by the manuscript that was not regenerated FAILS the comparison (exit 1) unless --allow-missing is
 given (a declared smoke test); zero comparable pairs is a failure.
 
-    python3 compare-with-published.py --date 2026-12-10            # the <date> of the run-b-to-c.sh run (printed at its end)
+    python3 compare-with-published.py --date 2026-12-10            # the <date> of the run-stage-b.sh run (printed at its end)
     python3 compare-with-published.py --date 2026-12-10 --only stageM,mergedc --allow-missing
 """
 import argparse
@@ -134,7 +134,7 @@ def resolve(exact: Path, folder: Path, pattern: str, notes: list) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--date', required=True, help='run date used by run-b-to-c.sh (names the regenerated folders)')
+    ap.add_argument('--date', required=True, help='run date used by run-stage-b.sh (names the regenerated folders)')
     ap.add_argument('--published', type=Path, default=ROOT / 'data-publish' / 'data-stat')
     ap.add_argument('--only', default='stageM,mergedc,stageH2,award')
     ap.add_argument('--allow-missing', action='store_true', help='declared smoke test: a table that was not regenerated is reported, not a failure')
