@@ -1,0 +1,191 @@
+data_sources:
+  main: 
+    - name: OpenAlex
+    - year: 2025
+    - location: <ROOT>/data-openalex/works/   # OpenAlex snapshot 2025-02-27 (set OPENALEX_WORKS_DIR in a-computation/config.env)
+  builtin_dscore: 
+    - name: sciscinet-builtin
+    - year: 2025
+    - location: <ROOT>/data-sciscinet            # SciSciNet V2 parquet drop (set SCISCINET_DATA_DIR)
+  validation:
+    - nobel: data-ground-truth/nobel.csv
+    - aps_milestones: data-ground-truth/aps_milestones.csv
+    - science_breakthrough: data-ground-truth/science_breakthrough.csv
+    - turing_award: data-ground-truth/turing_award.csv
+    - lasker: data-ground-truth/lasker.csv
+    - cs_test_of_time: data-ground-truth/cs_test_of_time.csv
+    # science_edchoices:
+    # nature_highlights: 
+
+grouping:
+  citation_count: "1, 2, 3, 4, 5, 6, 7-8, 9-10, 11-12, 13-15, 16-18, 19-22, 23-26, 27-31, 32-38, 39-48, 49-62, 63-86, 87-140, 141+"  # equal sized binning
+
+data_filters:
+  citation_matrix: null # place no filter on focal, reference, and citing papers
+  dscore_computation_StageE: # filter on focal papers
+    - inherit: citation_matrix
+    - teamsize: ">0"
+    - reflen: ">0"
+  dscore_collection_StageF: # filter on focal papers
+    - inherit: dscore_computation_StageE
+    - teamsize: ">0"
+    - reflen: ">0"
+    - citation: ">0"
+    - pub_year: null
+    - domain: null
+  dscore_analysis: # filter on focal papers
+    - inherit: dscore_collection_StageF
+    - reflen: ">0"
+    - citation: ">0"
+    - pub_year: "<=2019"
+  Nratio-debias: # filter on focal papers
+    - inherit: dscore_analysis
+    - pub_decade: "<=1980s"
+  citation_window_based_analysis: # filter on focal papers
+    - inherit: dscore_analysis
+    - citation_window: diInf
+      pub_decade: null
+      citation_within_window: null  # we do not filter by citation count within window (this leads to an issue on 2026-11-19)
+    - citation_window: di2
+      pub_decade: "<=2010s"
+      citation_within_window: null  # we do not filter by citation count within window (this leads to an issue on 2026-11-19)
+    - citation_window: di5
+      pub_decade: "<=2010s"
+      citation_within_window: null  # we do not filter by citation count within window (this leads to an issue on 2026-11-19)
+    - citation_window: di10
+      pub_decade: "<=2000s"
+      citation_within_window: null  # we do not filter by citation count within window (this leads to an issue on 2026-11-19)
+    - citation_window: di20
+      pub_decade: "<=1990s"
+      citation_within_window: null  # we do not filter by citation count within window (this leads to an issue on 2026-11-19)
+    - citation_window: di30
+      pub_decade: "<=1980s"
+      citation_within_window: null  # we do not filter by citation count within window (this leads to an issue on 2026-11-19)
+
+computation:
+  dscore:
+    citation_windows: [di2, di5, di10, di20, di30, diInf]  # di2 means we count N_B, N_F, N_R within two years after the focal paper is published. Note that N_R changes with citation window
+    metrics: [algo1, algo4, shuffledDI, nature2019, algo1wc]  # algo1 = oneDu, algo1wc = oneDwc
+    citation_network:
+      - algo1: data-intermediate/citation-network
+      - algo4: data-intermediate/citation-network
+      - algo1w: data-intermediate/citation-network
+      - shuffledDI: data-intermediate/citation-network-shuffled
+      - nature2019: data-intermediate/citation-network
+    output:
+      # - algo1-by-seed: data-intermediate/dscore/di-multi-algo1-<date>-seed-<seed>/dscore-community-<XX>.parquet
+      # - algo1-all-seeds-mean: data-intermediate/dscore-mean-1d/2026-09-15-algo1-di5+inf-30seeds-mean
+      # - algo4-by-seed: data-intermediate/dscore/di-multi-algo4-<date>-seed-<seed>/dscore-community-<XX>.parquet
+      - algo1-exact: data-intermediate/dscore-exact-1D/<date>/dscore-community-XX.parquet
+      - shuffledDI-by-replica: data-intermediate/dscore/di-multi-shuffledDI-<date>-replica-<replica>/dscore-community-<XX>.parquet
+      - shuffled1D-by-replica: data-intermediate/dscore-exact-1D-shuffled/<date>/replica-<replica>/dscore-community-<XX>.parquet
+      - nature2019: data-intermediate/dscore/di-multi-nature2019-<date>/dscore-community-<XX>.parquet
+    finish_flag: 100_community_level_done_files
+    exception:
+      - zero_reference_zero_citation: null
+      - zero_reference_some_citation: null
+
+  validation:
+    benchmarks: [aps_milestones, cs_test_of_time, lasker, nobel, science_breakthrough, turing_award]
+    metrics:
+      - source: sciscinet-builtin
+        name: "Standard disruption index"
+        citation_windows: null
+        scorer: builtin-DI
+        values: [auc, roc]
+      # - source: nature2019
+      #   citation_windows: [di2, di5, di10, di20, di30, diInf]
+      #   values: [auc, roc]
+      - source: algo1
+        name: "One-reference disruption index"
+        citation_windows: diInf
+        # order: first_mean_D_then_ROC_AUC
+        values: [auc, roc]
+        scorer: 1D  # AUC of 1D
+      # - source: algo4
+      #   citation_windows: [di2, di5, di10, di20, di30, diInf]
+      #   order: first_mean_D_then_ROC_AUC
+      #   values: [auc_of_mean_d, roc_of_mean_d]
+    output: # filter on focal papers
+    - reflen: ">0"
+      location: data-intermediate/validation/2026-11-11-exact1D/2026-11-11-di*/
+    - reflen: ">=10"
+      location: data-intermediate/validation/2026-11-17-exact1D-reflen10/2026-11-17-diInf/
+
+
+visualization:  # this tells what data we plot, not what data we use. use "data_filters.dscore_analysis" to decide what data we use.
+  colors:  # https://colorbrewer2.org/#type=qualitative&scheme=Paired&n=10
+    metrics: # https://colorbrewer2.org/#type=qualitative&scheme=Paired&n=10
+      - nature2019: '#6a3d9a' # purple
+      - builtin: '#6a3d9a'    # purple
+      - algo1: '#ff7f00'      # orange
+      - algo4: '#e31a1c'      # red
+      - shuffledDI: '#cab2d6' # light purple
+    components:  # https://colorbrewer2.org/#type=qualitative&scheme=Paired&n=10
+      - ita: '#1f78b4'        # blue
+      - N_F: '#1f78b4'        # blue
+      - tau: '#33a02c'        # green
+      - N_B: '#33a02c'        # green
+      - kappa: '#b15928'      # brown
+      - N_r: '#b15928'        # brown
+
+  reflen-D:
+    - source: sciscinet-builtin
+      citation_window: null
+    - source: algo1
+      citation_window: diInf
+
+  validation-auc:
+    benchmarks: [aps_milestones, cs_test_of_time, lasker, nobel, science_breakthrough, turing_award]
+    metrics:
+      - source: sciscinet-builtin
+        name: Standard disruption index
+        citation_window: null
+      - source: algo1
+        name: One-reference disruption index
+        citation_window: diInf
+        value: auc
+
+  validation-roc:
+    benchmarks: [aps_milestones, cs_test_of_time, lasker, nobel, science_breakthrough, turing_award]
+    metrics:
+      - source: sciscinet-builtin
+        name: Standard disruption index
+        citation_window: null
+      - source: algo1
+        name: One-reference disruption index
+        citation_window: diInf
+        value: roc
+
+  teamsize-D-default:
+    citation_window: diInf
+    pub_decades: all
+    disciplines: all
+  teamsize-D-combined:
+    # diInf is the main-text 4×6 mosaic. The finite windows are drawn together as
+    # <date>-<source>-teamsize-D-combined-windows.pdf, not as separate mosaics.
+    - citation_window: diInf
+      pub_decades: [1950s, 1960s, 1970s, 1980s, 1990s, 2000s, 2010s]
+      disciplines: all
+    - citation_window: di2
+      pub_decades: [1950s, 1960s, 1970s, 1980s, 1990s, 2000s, 2010s]
+      disciplines: all
+    - citation_window: di5
+      pub_decades: [1950s, 1960s, 1970s, 1980s, 1990s, 2000s, 2010s]
+      disciplines: all
+    - citation_window: di10
+      pub_decades: [1950s, 1960s, 1970s, 1980s, 1990s, 2000s]
+      disciplines: all
+    - citation_window: di20
+      pub_decades: [1950s, 1960s, 1970s, 1980s, 1990s]
+      disciplines: all
+    - citation_window: di30
+      pub_decades: [1950s, 1960s, 1970s, 1980s]
+      disciplines: all
+
+  reflen-cdf-by-teamsize: # exemption from data_filters.dscore_analysis
+    reflen: ">=1"          # coupling input; do not inherit dscore_analysis
+    teamsize: "1-9,10+"    # display bins; coupling itself stays on the 15 fine groups
+    source: data-intermediate/teamsize-reflen
+
+

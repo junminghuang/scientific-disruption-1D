@@ -1,0 +1,20 @@
+# Conda environment of the production runs (Princeton della cluster, anaconda3/2025.6 base, environment "disruptive").
+# Versions are those recorded in the run metadata of the pipeline (experiment/*/metadata, 2026-07 .. 2026-12):
+#   Python 3.12.7, numpy 1.26.4, scipy 1.14.1, pandas 2.2.2, pyarrow 19.0.0, matplotlib 3.9.2.
+# Newer versions also work for B->C and C->E (checked with Python 3.14, pandas 3.1, pyarrow 26, matplotlib 3.11);
+# the figures and manuscript numbers regenerated from the published tables were identical under both.
+name: disruptive
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12.7
+  - numpy=1.26.4
+  - scipy=1.14.1
+  - pandas=2.2.2
+  - pyarrow=19.0.0
+  - matplotlib=3.9.2
+  - pyyaml
+  - psutil          # memory logging in the Stage E / matrix builders
+  - tqdm            # progress bars in A3 / A4
+  - duckdb          # A6 only (SciSciNet Stage A / Stage C)
+  - h5py            # A1 only (the unused HDF5 conversion of 2024-10-17-build-citing-database.py; imported lazily)
